@@ -1,13 +1,13 @@
 # LoraUI · 私密lora聚合站
 
-静态展示站，瀑布流卡片风格，展示 `G:\ComfyUI\models\loras\店铺售卖lora\最终结果` 下全部 LoRA 模型。站点图标见 `favicon.svg` / `favicon.png` / `apple-touch-icon.png`。
+静态展示站，固定列网格卡片布局（每行固定数量），展示 `G:\ComfyUI\models\loras\店铺售卖lora\最终结果` 下全部 LoRA 模型。站点图标见 `favicon.svg` / `favicon.png` / `apple-touch-icon.png`。
 
 ## 功能
 
 - 56 款模型，10 张预览图 / 10 条生图提示词 / 完整参数
 - 分类筛选（国风仙侠 / 明星真人 / 原创角色）+ 关键词搜索
 - 点击卡片弹出详情：参数、预览画廊、一键复制提示词、大图查看
-- 响应式瀑布流：桌面 5 列 / 平板 3 列 / 手机 2 列
+- 响应式固定列网格：桌面 5 列 / 小桌面 4 列 / 平板 3 列 / 手机 2 列，每行数量固定
 - 前端密码验证：未登录跳转 `login.html`，验证后按后台设置的有效期保留
 - 后台管理：隐藏入口 `vvm-console-9k7p.html` 可设置/更改访问密码、后台密码、浏览器有效期（不要公开该地址）
 
