@@ -6,6 +6,13 @@
   <meta name="description" content="薇薇的猫 LoRA 模型库 — 基于 Z-Image-Turbo 的精选人像 LoRA 模型展示">
   <title>薇薇的猫 · LoRA 模型库</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    if (!LoraAuth.isAuthorized()) {
+      location.replace('login.html?next=' + encodeURIComponent(location.pathname + location.search));
+    }
+  </script>
 </head>
 <body>
   <header class="site-header">

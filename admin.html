@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>后台管理 · 薇薇的猫 LoRA 模型库</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auth.css">
+  <script src="auth.js"></script>
+</head>
+<body class="auth-page">
+  <!-- Admin login -->
+  <div class="auth-card" id="loginPanel">
+    <div class="auth-logo">ADMIN CONSOLE</div>
+    <h1>后台验证</h1>
+    <p class="lead">请输入后台密码以管理访问密码和有效期。</p>
+    <form id="adminLoginForm">
+      <label class="auth-label" for="adminPassword">后台密码</label>
+      <input class="auth-input" id="adminPassword" type="password" placeholder="请输入后台密码" autocomplete="current-password" autofocus required>
+      <div class="auth-actions">
+        <button class="auth-btn primary" type="submit">进入后台</button>
+        <a class="auth-btn" href="index.html">返回模型库</a>
+      </div>
+      <div class="auth-msg" id="loginMsg" role="alert"></div>
+    </form>
+  </div>
+
+  <!-- Settings -->
+  <div class="auth-card admin" id="settingsPanel" hidden>
+    <div class="auth-logo">ADMIN CONSOLE</div>
+    <h1>站点访问控制</h1>
+    <p class="lead">设置访问密码、后台密码，以及密码在浏览器中的有效期。</p>
+
+    <div class="status-box" id="statusBox"></div>
+
+    <form id="settingsForm">
+      <label class="auth-label" for="newAccess">新访问密码</label>
+      <input class="auth-input" id="newAccess" type="password" placeholder="留空表示保持不变" autocomplete="new-password">
+      <label class="auth-label" for="confirmAccess">确认新访问密码</label>
+      <input class="auth-input" id="confirmAccess" type="password" placeholder="再次输入新访问密码" autocomplete="new-password">
+
+      <label class="auth-label" for="newAdmin">新后台密码</label>
+      <input class="auth-input" id="newAdmin" type="password" placeholder="留空表示保持不变" autocomplete="new-password">
+      <label class="auth-label" for="confirmAdmin">确认新后台密码</label>
+      <input class="auth-input" id="confirmAdmin" type="password" placeholder="再次输入新后台密码" autocomplete="new-password">
+
+      <label class="auth-label" for="hours">浏览器有效期（小时）</label>
+      <input class="auth-input" id="hours" type="number" min="0.1" max="8760" step="0.1" inputmode="decimal">
+      <div class="hint">默认 24 小时。超过有效期后必须重新输入访问密码。</div>
+
+      <div class="auth-actions">
+        <button class="auth-btn primary" type="submit" id="saveBtn">保存设置</button>
+        <button class="auth-btn accent" type="button" id="downloadBtn">下载 config.js</button>
+        <button class="auth-btn" type="button" id="copyBtn">复制配置</button>
+        <button class="auth-btn" type="button" id="resetBtn">恢复全局配置</button>
+        <button class="auth-btn" type="button" id="logoutBtn">退出后台</button>
+      </div>
+      <div class="auth-msg" id="settingsMsg" role="alert"></div>
+    </form>
+
+    <div class="auth-note">
+      本站为 GitHub Pages 静态站点：保存设置会立即在当前浏览器生效；要让所有访客生效，请将下载的 <code>config.js</code> 替换仓库根目录同名文件并推送。<br>
+      密码以加盐 SHA-256 存储，不在配置中保存明文。静态站点不适合承载高安全等级的秘密。
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const loginPanel = document.getElementById('loginPanel');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const loginMsg = document.getElementById('loginMsg');
+      const settingsMsg = document.getElementById('settingsMsg');
+      const hoursInput = document.getElementById('hours');
+
+      let pendingConfig = null;
+
+      function setMsg(el, text, type) {
+        el.textContent = text;
+        el.className = 'auth-msg' + (type ? ' ' + type : '');
+      }
+
+      function randomSalt() {
+        const arr = new Uint8Array(12);
+        crypto.getRandomValues(arr);
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function renderStatus() {
+        const cfg = LoraAuth.getConfig();
+        const override = LoraAuth.hasOverride() ? '是（当前浏览器）' : '否';
+        document.getElementById('statusBox').innerHTML =
+          '当前有效期：<code>' + cfg.validityHours + ' 小时</code><br>' +
+          '本地覆盖配置：<code>' + override + '</code><br>' +
+          '访问密码哈希：<code>' + String(cfg.accessHash).slice(0, 12) + '…</code><br>' +
+          '后台密码哈希：<code>' + String(cfg.adminHash).slice(0, 12) + '…</code>';
+        if (document.activeElement !== hoursInput) hoursInput.value = cfg.validityHours;
+      }
+
+      function showSettings() {
+        loginPanel.hidden = true;
+        settingsPanel.hidden = false;
+        pendingConfig = LoraAuth.getConfig();
+        renderStatus();
+      }
+
+      if (LoraAuth.isAdmin()) {
+        showSettings();
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setMsg(loginMsg, '验证中…');
+        const ok = await LoraAuth.adminLogin(document.getElementById('adminPassword').value);
+        if (!ok) {
+          setMsg(loginMsg, '后台密码错误。', 'error');
+          return;
+        }
+        document.getElementById('adminPassword').value = '';
+        showSettings();
+      });
+
+      document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setMsg(settingsMsg, '');
+        const cfg = LoraAuth.getConfig();
+        const access = document.getElementById('newAccess').value;
+        const access2 = document.getElementById('confirmAccess').value;
+        const admin = document.getElementById('newAdmin').value;
+        const admin2 = document.getElementById('confirmAdmin').value;
+
+        if (access || access2) {
+          if (access !== access2) return setMsg(settingsMsg, '两次输入的访问密码不一致。', 'error');
+          if (access.length < 4) return setMsg(settingsMsg, '访问密码至少 4 位。', 'error');
+          cfg.accessSalt = randomSalt();
+          cfg.accessHash = await LoraAuth.hashPassword(access, cfg.accessSalt);
+        }
+        if (admin || admin2) {
+          if (admin !== admin2) return setMsg(settingsMsg, '两次输入的后台密码不一致。', 'error');
+          if (admin.length < 4) return setMsg(settingsMsg, '后台密码至少 4 位。', 'error');
+          cfg.adminSalt = randomSalt();
+          cfg.adminHash = await LoraAuth.hashPassword(admin, cfg.adminSalt);
+        }
+        const hours = Number(hoursInput.value);
+        if (!Number.isFinite(hours) || hours < 0.1 || hours > 8760) {
+          return setMsg(settingsMsg, '有效期需在 0.1 到 8760 小时之间。', 'error');
+        }
+        cfg.validityHours = hours;
+
+        LoraAuth.saveOverride(cfg);
+        pendingConfig = cfg;
+        ['newAccess','confirmAccess','newAdmin','confirmAdmin'].forEach(id => document.getElementById(id).value = '');
+        renderStatus();
+        setMsg(settingsMsg, '已保存并在当前浏览器生效。若要全站生效，请下载 config.js 并替换仓库文件。', 'ok');
+      });
+
+      function exportText() {
+        return LoraAuth.configText(pendingConfig || LoraAuth.getConfig());
+      }
+
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        const blob = new Blob([exportText()], { type: 'text/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'config.js';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setMsg(settingsMsg, '已下载 config.js。', 'ok');
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        const text = exportText();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        setMsg(settingsMsg, '配置代码已复制。', 'ok');
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        LoraAuth.clearOverride();
+        pendingConfig = LoraAuth.getConfig();
+        renderStatus();
+        setMsg(settingsMsg, '已恢复为仓库中的全局配置（仅当前浏览器）。', 'ok');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        LoraAuth.adminLogout();
+        location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>
