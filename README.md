@@ -4,8 +4,8 @@
 
 ## 功能
 
-- 56 款模型，10 张预览图 / 10 条生图提示词 / 完整参数
-- 分类筛选（国风仙侠 / 明星真人 / 原创角色）+ 关键词搜索
+- 103 款模型，10 张预览图 / 10 条生图提示词 / 完整参数
+- 分类筛选（Krea2 明星 / Z-Image 国风 / Z-Image 明星 / Z-Image 原创）+ 关键词搜索
 - 点击卡片弹出详情：参数、预览画廊、一键复制提示词、大图查看
 - 响应式固定列网格：桌面 5 列 / 小桌面 4 列 / 平板 3 列 / 手机 2 列，每行数量固定
 - 前端密码验证：未登录跳转 `login.html`，验证后按后台设置的有效期保留
@@ -43,7 +43,7 @@ python -m http.server 8765
 "G:/ComfyUI/venv/Scripts/python.exe" C:\project\lora_ui\tools\build.py
 ```
 
-分类映射在 `tools/build.py` 顶部的 `CATEGORY_MAP` 中修改。
+分类映射在 `tools/build.py` 顶部的 `CATEGORY_KREA2` / `Z_CATEGORY_MAP` 中修改。源目录按底模分组：`z_image_turbo/`、`krea2/`。
 
 ## 目录
 
