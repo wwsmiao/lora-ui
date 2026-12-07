@@ -118,10 +118,12 @@ def process_model(folder, rel_name, family, models):
         kv = parse_kv(head.splitlines())
         name = re.sub(r'^\d+\.', '', rel_name).strip()
         slug = re.sub(r'[\\/:*?"<>|]', '_', rel_name)
+        weight_raw = kv.get('推荐权重', '')
+        weight_parts = re.split(r'\s+出图权重[：:]\s*', weight_raw)
         meta = {
             'trigger': kv.get('触发词', ''),
-            'weight': kv.get('推荐权重', ''),
-            'outWeight': kv.get('出图权重', ''),
+            'weight': weight_parts[0].strip(),
+            'outWeight': weight_parts[1].strip() if len(weight_parts) > 1 else kv.get('出图权重', ''),
             'trainBase': kv.get('训练底模', ''),
             'inferBase': kv.get('推理底模', ''),
             'textEncoder': kv.get('文本编码器', ''),
