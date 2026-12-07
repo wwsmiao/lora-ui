@@ -96,7 +96,7 @@
   }
 
   function configText(cfg) {
-    return '// 站点访问控制配置。admin.html 可修改并导出本文件。\n' +
+    return '// 站点访问控制配置。\n' +
       'window.LORA_SITE_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n';
   }
 

@@ -1,4 +1,4 @@
-// 站点访问控制配置。admin.html 可修改并导出本文件。
+// 站点访问控制配置。
 // 默认访问密码：vvmao2026   默认后台密码：admin2026（请尽快修改）
 window.LORA_SITE_CONFIG = {
   accessSalt: "vvm_access_2026",
