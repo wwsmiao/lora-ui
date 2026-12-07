@@ -1,6 +1,6 @@
-# 薇薇的猫 · LoRA 模型库
+# LoraUI · 私密lora聚合站
 
-静态展示站，瀑布流卡片风格，展示 `G:\ComfyUI\models\loras\店铺售卖lora\最终结果` 下全部 LoRA 模型。
+静态展示站，瀑布流卡片风格，展示 `G:\ComfyUI\models\loras\店铺售卖lora\最终结果` 下全部 LoRA 模型。站点图标见 `favicon.svg` / `favicon.png` / `apple-touch-icon.png`。
 
 ## 功能
 
